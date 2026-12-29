@@ -1,0 +1,8 @@
+# Optional Express API container. Supabase provides the database, Auth, Storage and background queues.
+# Configure backend/.env with the Supabase connection details before starting.
+services:
+  app:
+    build: ./backend
+    env_file: ./backend/.env
+    ports: ['4000:4000']
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --campus: url('/campus.jpg'); }
+@layer components {
+  .campus-bg { background: linear-gradient(90deg, rgba(12, 31, 51, .78) 0%, rgba(12, 31, 51, .42) 45%, rgba(12, 31, 51, .12) 100%), linear-gradient(180deg, rgba(12, 31, 51, .55) 0%, rgba(12, 31, 51, .08) 22%, rgba(12, 31, 51, .12) 100%), var(--campus), linear-gradient(135deg,#7fb8c9,#e4c9a8 55%,#5f8f5a); background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .campus-soft { background: linear-gradient(135deg,#eef8f5 0%,#f8fafc 50%,#f3efe7 100%); background-attachment: fixed; }
+  .glass { @apply rounded-2xl border border-white/70 bg-white/80 shadow-[0_8px_30px_rgba(15,42,67,.08)] backdrop-blur-md; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+  .btn-dark { @apply btn bg-brand-900 text-white hover:bg-brand-950; }
+  .btn-ghost { @apply btn border border-slate-300 bg-white/80 text-ink hover:bg-white; }
+  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-400/40; }
+  .label { @apply mb-1 block text-sm font-semibold text-ink; }
+  .err { @apply mt-1 text-xs font-medium text-red-600; }
+  .skeleton { @apply animate-pulse rounded-xl bg-slate-200/80; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

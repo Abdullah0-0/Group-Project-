@@ -1,0 +1,264 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL") // runtime: Supabase TRANSACTION pooler (port 6543, add ?pgbouncer=true)
+  directUrl  = env("DIRECT_URL")   // Prisma CLI (migrate, db execute): Supabase SESSION pooler or direct connection (port 5432)
+  extensions = [pg_trgm, vector]
+}
+
+enum Role {
+  STUDENT_STAFF
+  FINDER
+  ADMIN
+}
+enum ItemCategory {
+  WALLET
+  MOBILE_PHONE
+  LAPTOP
+  BOOKS
+  DOCUMENTS
+  ID_CARD
+  KEYS
+  MONEY
+  STATIONERY
+  BAGS
+  ACCESSORIES
+  OTHER
+}
+enum ClaimStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  DISPUTED
+  COMPLETED
+}
+enum FoundItemStatus {
+  ACTIVE
+  PENDING_CLAIM
+  PENDING_ADMIN_DECISION
+  TRANSFERRED_TO_ADMIN
+  RETURNED
+}
+enum LostItemStatus {
+  ACTIVE
+  CLOSED
+  RECOVERED
+}
+enum CustodyStatus {
+  HELD
+  CLAIMED
+  DISPOSED
+  RETURNED
+}
+enum ExtensionStatus {
+  NONE
+  REQUESTED
+  APPROVED
+  DENIED
+}
+
+model User {
+  id             String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  google_id      String?  @unique
+  auth_user_id   String?  @unique
+  email          String   @unique
+  name           String
+  avatar_url     String?
+  roles          Role[]   @default([STUDENT_STAFF])
+  is_super_admin Boolean  @default(false)
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @default(now()) @updatedAt
+
+  lost_items    LostItem[]
+  found_items   FoundItem[]
+  claims        OwnershipClaim[] @relation("Claimant")
+  notifications Notification[]
+  audit_logs    AuditLog[]
+}
+
+model LostItem {
+  id              String         @id @default(dbgenerated("(gen_random_uuid())::text"))
+  user_id         String
+  user            User           @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  name            String
+  category        ItemCategory
+  colors          String[] @default([])
+  brand           String?
+  description     String
+  location_id     String
+  location        CampusLocation @relation(fields: [location_id], references: [id], onDelete: Restrict)
+  lost_at         DateTime
+  photo_key       String?
+  private_details String? // AES-256-GCM ciphertext
+  status          LostItemStatus @default(ACTIVE)
+  recovery_method String?
+  embedding       Unsupported("vector(768)")?
+  expires_at      DateTime
+  recommendations Recommendation[]
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @default(now()) @updatedAt
+
+  @@index([category, status])
+  @@index([user_id, status])
+  @@index([location_id])
+}
+
+model FoundItem {
+  id                       String          @id @default(dbgenerated("(gen_random_uuid())::text"))
+  user_id                  String
+  user                     User            @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  name                     String
+  category                 ItemCategory
+  colors                   String[] @default([])
+  brand                    String?
+  public_description       String
+  private_details          String? // AES-256-GCM ciphertext. NEVER in public responses
+  location_id              String
+  location                 CampusLocation  @relation(fields: [location_id], references: [id], onDelete: Restrict)
+  found_at                 DateTime
+  photo_keys               String[] @default([])
+  in_possession            Boolean         @default(true)
+  handover_preference      String?
+  custody_deadline         DateTime
+  extension_status         ExtensionStatus @default(NONE)
+  deadline_warning_sent_at DateTime?
+  is_flagged               Boolean         @default(false)
+  flagged_reason           String?
+  status                   FoundItemStatus @default(ACTIVE)
+  embedding                Unsupported("vector(768)")?
+  reference_code           String          @unique @default(cuid())
+  claims                   OwnershipClaim[]
+  custody_record           AdministrationCustody?
+  recommendations          Recommendation[]
+  created_at               DateTime        @default(now())
+  updated_at               DateTime        @default(now()) @updatedAt
+
+  @@index([category, status])
+  @@index([custody_deadline, status])
+  @@index([user_id])
+  @@index([location_id])
+}
+
+model OwnershipClaim {
+  id                     String      @id @default(dbgenerated("(gen_random_uuid())::text"))
+  found_item_id          String
+  found_item             FoundItem   @relation(fields: [found_item_id], references: [id], onDelete: Restrict)
+  claimant_id            String
+  claimant               User        @relation("Claimant", fields: [claimant_id], references: [id], onDelete: Restrict)
+  status                 ClaimStatus @default(PENDING)
+  verification_answers   Json        @default("{}") // encrypted per answer
+  answers_submitted_at   DateTime?   // one attempt only
+  evidence_keys          String[] @default([])
+  admin_notes            String?
+  reviewed_by            String?
+  reviewed_at            DateTime?
+  handover_code          String?     @unique
+  handover_location      String?
+  claimant_confirmed_at  DateTime?
+  finder_confirmed_at    DateTime?
+  handover_confirmed_at  DateTime?
+  handover_alert_sent_at DateTime?
+  message_blocked_user   String?
+  messages               Message[]
+  audit_logs             AuditLog[]
+  created_at             DateTime    @default(now())
+  updated_at             DateTime    @default(now()) @updatedAt
+
+  @@unique([found_item_id, claimant_id])
+  @@index([status])
+  @@index([claimant_id])
+}
+
+model AdministrationCustody {
+  id               String        @id @default(dbgenerated("(gen_random_uuid())::text"))
+  found_item_id    String        @unique
+  found_item       FoundItem     @relation(fields: [found_item_id], references: [id], onDelete: Restrict)
+  transferred_at   DateTime      @default(now())
+  received_by      String?
+  custody_location String?
+  custody_notes    String?
+  status           CustodyStatus @default(HELD)
+  created_at       DateTime      @default(now())
+  updated_at       DateTime      @default(now()) @updatedAt
+}
+
+model CampusLocation {
+  id          String      @id @default(dbgenerated("(gen_random_uuid())::text"))
+  name        String      @unique
+  zone        String
+  building    String?
+  floor       String?
+  lost_items  LostItem[]
+  found_items FoundItem[]
+}
+
+model Notification {
+  id         String    @id @default(dbgenerated("(gen_random_uuid())::text"))
+  user_id    String
+  user       User      @relation(fields: [user_id], references: [id], onDelete: Restrict)
+  type       String
+  title      String
+  body       String
+  link       String?
+  is_read    Boolean   @default(false)
+  read_at    DateTime?
+  created_at DateTime  @default(now())
+
+  @@index([user_id, is_read])
+  @@index([user_id, created_at])
+}
+
+model Message {
+  id             String         @id @default(dbgenerated("(gen_random_uuid())::text"))
+  claim_id       String
+  claim          OwnershipClaim @relation(fields: [claim_id], references: [id], onDelete: Restrict)
+  sender_id      String
+  body           String         @db.VarChar(500)
+  is_flagged     Boolean        @default(false)
+  flagged_reason String?
+  sent_at        DateTime       @default(now())
+
+  @@index([claim_id, sent_at])
+}
+
+model AuditLog {
+  id          String          @id @default(dbgenerated("(gen_random_uuid())::text"))
+  actor_id    String?
+  actor       User?           @relation(fields: [actor_id], references: [id], onDelete: Restrict)
+  action      String
+  entity_type String
+  entity_id   String
+  old_value   Json?
+  new_value   Json?
+  ip_address  String?
+  user_agent  String?
+  claim_id    String?
+  claim       OwnershipClaim? @relation(fields: [claim_id], references: [id], onDelete: Restrict)
+  created_at  DateTime        @default(now())
+
+  @@index([entity_type, entity_id])
+  @@index([actor_id])
+  @@index([created_at])
+  @@index([claim_id])
+}
+
+model Recommendation {
+  id              String    @id @default(dbgenerated("(gen_random_uuid())::text"))
+  lost_item_id    String
+  lost_item       LostItem  @relation(fields: [lost_item_id], references: [id], onDelete: Restrict)
+  found_item_id   String
+  found_item      FoundItem @relation(fields: [found_item_id], references: [id], onDelete: Restrict)
+  score           Float
+  score_breakdown Json
+  created_at      DateTime  @default(now())
+
+  @@unique([lost_item_id, found_item_id])
+  @@index([lost_item_id, score(sort: Desc)])
+  @@index([found_item_id])
+}

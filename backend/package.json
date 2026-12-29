@@ -1,0 +1,62 @@
+{
+  "name": "campus-lost-found-backend",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "TEST_PG_URL=${TEST_PG_URL:-postgresql://postgres:postgres@localhost:5432/lftest} TEST_PG_FULL_URL=${TEST_PG_FULL_URL:-postgresql://postgres:postgres@localhost:5432/lfreal} vitest run",
+    "lint": "eslint src tests scripts",
+    "format": "prettier --write src tests scripts prisma/seed.ts",
+    "format:check": "prettier --check src tests scripts prisma/seed.ts",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:constraints": "prisma db execute --file prisma/constraints.sql --schema prisma/schema.prisma",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "job:custody": "node scripts/run-custody-job.js",
+    "embeddings:backfill": "node scripts/backfill-embeddings.js",
+    "embeddings:regenerate": "node scripts/backfill-embeddings.js --force",
+    "db:rls": "prisma db execute --file prisma/rls.sql --schema prisma/schema.prisma",
+    "db:harden": "npm run db:constraints && npm run db:rls",
+    "db:setup": "npm run db:deploy && npm run db:harden",
+    "schema:validate": "node scripts/schema-tools.mjs validate",
+    "schema:sql": "node scripts/schema-tools.mjs sql",
+    "schema:check-sql": "node scripts/schema-tools.mjs check-sql",
+    "db:smoke": "node scripts/db-smoke.mjs"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.17.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.3.1",
+    "file-type": "^19.4.0",
+    "helmet": "^7.1.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.12.0",
+    "sanitize-html": "^2.13.0",
+    "sharp": "^0.33.4",
+    "swagger-ui-express": "^5.0.1",
+    "tsx": "^4.23.15",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@prisma/prisma-schema-wasm": "^5.22.0-44.605197351a3c8bdd595af2d2a9bc3025bca48ea2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prisma": "^5.17.0",
+    "supertest": "^7.0.0",
+    "vitest": "^2.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

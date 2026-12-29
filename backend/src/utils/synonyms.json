@@ -1,0 +1,16 @@
+{
+  "phone": ["mobile", "cell", "handset", "smartphone", "cellphone"],
+  "bag": ["backpack", "rucksack", "satchel", "handbag", "schoolbag"],
+  "wallet": ["purse", "billfold", "cardholder", "card holder"],
+  "laptop": ["notebook computer", "macbook", "chromebook", "computer"],
+  "keys": ["key", "keychain", "key chain", "keyring", "key ring"],
+  "id": ["identity card", "id card", "student card", "university card"],
+  "usb": ["flash drive", "pen drive", "thumb drive", "memory stick"],
+  "earphones": ["earbuds", "headphones", "airpods", "headset"],
+  "glasses": ["spectacles", "eyeglasses"],
+  "bottle": ["flask", "water bottle", "tumbler"],
+  "charger": ["adapter", "adaptor", "power cable"],
+  "hp": ["hewlett-packard", "hewlett packard"],
+  "mi": ["xiaomi"],
+  "lenovo": ["thinkpad", "ideapad"]
+}
