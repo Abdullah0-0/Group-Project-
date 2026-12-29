@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  name          String
+  password      String
+  role          String         @default("STUDENT")
+  created_at    DateTime       @default(now())
+  items         Item[]
+  claims        Claim[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Location {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+  zone String @default("UoP — Landmarks & Facilities")
+
+  @@index([zone])
+  @@map("locations")
+}
+
+model Item {
+  id              Int      @id @default(autoincrement())
+  type            String // LOST or FOUND
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  category        String
+  brand           String?
+  colors          String   @default("[]")
+  description     String
+  private_details String?
+  location        String
+  date            DateTime
+  photo_url       String?
+  status          String   @default("ACTIVE")
+  created_at      DateTime @default(now())
+  claims          Claim[]
+
+  @@index([type, status])
+  @@index([userId])
+  @@index([category])
+  @@index([location])
+  @@map("items")
+}
+
+model Claim {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId        Int
+  item          Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  answers       String?
+  status        String   @default("DRAFT")
+  handover_code String?
+  created_at    DateTime @default(now())
+
+  @@index([userId])
+  @@index([itemId])
+  @@index([status])
+  @@map("claims")
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  body       String
+  link       String
+  is_read    Boolean  @default(false)
+  created_at DateTime @default(now())
+
+  @@index([userId, is_read])
+  @@map("notifications")
+}

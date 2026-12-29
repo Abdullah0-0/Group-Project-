@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --campus: url('/campus.jpg');
+}
+
+@layer base {
+  body {
+    @apply bg-brand-50 text-ink;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  /* Full-bleed University of Peshawar gate hero with balanced navy scrim */
+  .campus-bg {
+    background-color: #121c48;
+    background-image:
+      linear-gradient(180deg, rgba(12, 19, 48, 0.72) 0%, rgba(18, 28, 72, 0.44) 45%, rgba(12, 19, 48, 0.76) 100%),
+      var(--campus);
+    background-size: cover;
+    background-position: center 32%;
+    background-attachment: fixed;
+  }
+
+  /* Calm tinted backdrop for inner portal pages */
+  .campus-soft {
+    background-color: #f4f6fb;
+    background-image:
+      linear-gradient(180deg, rgba(244, 246, 251, 0.90) 0%, rgba(248, 249, 253, 0.93) 100%),
+      var(--campus);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  /* Quiet crisp surface cards with neutral hairlines */
+  .glass {
+    @apply rounded-2xl border border-ink/10 bg-white/90 shadow-[0_6px_24px_rgba(12,19,48,0.06)] backdrop-blur-md;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+  }
+
+  .btn-dark {
+    @apply btn bg-brand-900 text-white hover:bg-brand-950;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent-600 text-white hover:bg-accent-700;
+  }
+
+  .btn-ghost {
+    @apply btn border border-ink/15 bg-white text-ink hover:border-ink/25 hover:bg-brand-50;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .err {
+    @apply mt-1 text-xs font-medium text-red-700;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-brand-100/70;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
