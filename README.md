@@ -37,7 +37,7 @@ The browser redirect back to the frontend is separate: `http://localhost:5173/lo
 
 ```bash
 cd backend
-cp .env.example .env
+copy .env.example .env
 npm install
 npx prisma generate
 npm run schema:validate
@@ -62,7 +62,7 @@ Never send database passwords, service-role keys, encryption keys or Gemini API 
 
 ```bash
 cd frontend
-cp .env.example .env
+copy .env.example .env
 npm install
 npm run dev
 ```
